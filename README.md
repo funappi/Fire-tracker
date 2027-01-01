@@ -80,3 +80,8 @@ L'interface a été méticuleusement pensée pour les petits écrans :
 Ce projet est distribué sous la licence [PolyForm Noncommercial 1.0.0](LICENSE) : utilisation, modification et partage libres pour tout **usage non commercial**.
 
 **Usage commercial : contacte-moi pour une licence séparée** — [Funappi](https://github.com/funappi).
+
+## Mettre à jour le CSS et les bibliothèques
+
+- Style : `tailwind.css` est compilé (plus de script `cdn.tailwindcss.com`). Après avoir ajouté une classe dans `index.html` : `npx tailwindcss@3 -c tailwind.config.js -i src/tailwind.input.css -o tailwind.css --minify`.
+- Graphiques : Chart.js 4.5.1, Hammer.js 2.0.8 et chartjs-plugin-zoom 2.0.1 sont copiés dans `vendor/` (licence MIT, voir `vendor/LICENSES.txt`). Seul le diagramme de flux (Sankey) charge Google Charts, au premier affichage.

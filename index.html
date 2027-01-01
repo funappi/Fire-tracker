@@ -3,7 +3,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FIRE Tracker Pro - Ultimate Edition</title>
     <meta name="description" content="Tableau de bord d'indépendance financière (FIRE) : simulateur d'âge de retraite, flux de trésorerie et intérêts composés.">
     <meta property="og:type" content="website">
@@ -15,14 +15,13 @@
     <meta name="theme-color" content="#0a0a0a">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <link rel="stylesheet" href="tailwind.css">
 
     <style>
+        /* le zoom de la page est autorisé : les graphiques gardent le pincement pour leur propre zoom */
+        body { touch-action: manipulation; }
+        canvas { touch-action: pan-x pan-y; }
+        button { min-height: 28px; }
         body { background-color: #050505; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
         .glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .glass-panel { background: #111; border: 1px solid #333; }
@@ -119,6 +118,7 @@
         </div>
     </div>
 
+    <main>
     <!-- ONGLET 1 : FIRE -->
     <div id="tab-fire" class="grid grid-cols-1 lg:grid-cols-12 gap-8 fade-in">
         
@@ -129,45 +129,45 @@
             </div>
 
             <div class="glass rounded-3xl p-6 space-y-4">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">📍 Situation Actuelle</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">📍 Situation Actuelle</h2>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="bg-white/5 rounded-2xl p-4">
                         <label class="text-gray-500 text-[10px] uppercase font-bold block mb-1">Âge Actuel</label>
                         <div class="flex items-baseline gap-1 mb-2">
-                            <input type="number" id="input-age-hero" class="hero-input text-2xl" value="22">
+                            <input aria-label="Âge actuel" type="number" id="input-age-hero" class="hero-input text-2xl" value="22">
                             <span class="text-sm text-gray-500">ans</span>
                         </div>
-                        <input type="range" id="input-age-slider" min="1" max="100" value="22" class="w-full">
+                        <input aria-label="Âge actuel (curseur)" type="range" id="input-age-slider" min="1" max="100" value="22" class="w-full">
                     </div>
                     <div class="bg-white/5 rounded-2xl p-4">
                         <label class="text-gray-500 text-[10px] uppercase font-bold block mb-1">Patrimoine</label>
                         <div class="flex items-baseline gap-1 mb-2">
-                            <input type="number" id="input-initial-hero" class="hero-input text-2xl" value="18000">
+                            <input aria-label="Capital de départ en euros" type="number" id="input-initial-hero" class="hero-input text-2xl" value="18000">
                             <span class="text-sm text-gray-500">€</span>
                         </div>
-                        <input type="range" id="input-initial-slider" min="0" max="500000" step="1000" value="18000" class="w-full">
+                        <input aria-label="Capital de départ (curseur)" type="range" id="input-initial-slider" min="0" max="500000" step="1000" value="18000" class="w-full">
                     </div>
                 </div>
             </div>
 
             <div class="glass rounded-3xl p-6 space-y-4">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">🚀 Stratégie</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">🚀 Stratégie</h2>
                 <div id="block-savings">
                     <label class="text-gray-500 text-[10px] uppercase font-bold block mb-1">Épargne Mensuelle</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="input-savings" class="hero-input text-3xl text-green-400" value="500">
+                        <input aria-label="Épargne mensuelle en euros" type="number" id="input-savings" class="hero-input text-3xl text-green-400" value="500">
                         <span class="text-xl text-gray-500 font-light">€</span>
                     </div>
                     <p id="cashflow-sync-notice" class="text-[10px] text-gray-500 mt-1 italic hidden">✨ Valeur synchronisée avec le Menu Cashflow</p>
-                    <input type="range" id="input-savings-slider" min="0" max="10000" step="50" value="500" class="w-full mt-2">
+                    <input aria-label="Épargne mensuelle (curseur)" type="range" id="input-savings-slider" min="0" max="10000" step="50" value="500" class="w-full mt-2">
                 </div>
                 <div id="block-target-age" class="hidden">
                     <label class="text-gray-500 text-[10px] uppercase font-bold block mb-1">Âge de Retraite Visé</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="input-target-age" class="hero-input text-3xl text-blue-400" value="50">
+                        <input aria-label="Âge cible de départ" type="number" id="input-target-age" class="hero-input text-3xl text-blue-400" value="50">
                         <span class="text-xl text-gray-500 font-light">ans</span>
                     </div>
-                    <input type="range" id="input-target-age-slider" min="1" max="100" value="50" class="w-full mt-2">
+                    <input aria-label="Âge cible (curseur)" type="range" id="input-target-age-slider" min="1" max="100" value="50" class="w-full mt-2">
                 </div>
                 <div class="border-t border-white/10 pt-4">
                     <div class="flex justify-between items-end mb-1 gap-2">
@@ -175,7 +175,7 @@
                         <span class="text-[10px] text-gray-400 font-bold whitespace-nowrap">Capital requis: <span id="capital-required-label">750k</span> €</span>
                     </div>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="input-target-rente" class="hero-input text-2xl text-yellow-500" value="2500">
+                        <input aria-label="Rente mensuelle cible en euros" type="number" id="input-target-rente" class="hero-input text-2xl text-yellow-500" value="2500">
                         <span class="text-sm text-gray-500">€ / mois</span>
                     </div>
                     <input type="hidden" id="input-target-capital" value="750000">
@@ -189,7 +189,7 @@
                         <span class="text-[10px] text-gray-500 block font-medium">Réduit l'estimation nette</span>
                     </div>
                     <div class="relative inline-block w-10 h-6 select-none shrink-0">
-                        <input type="checkbox" id="tax-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 left-1 top-1 checked:left-5"/>
+                        <input aria-label="Prendre en compte la fiscalité (flat tax 30 %)" type="checkbox" id="tax-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 left-1 top-1 checked:left-5"/>
                         <label for="tax-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-800 cursor-pointer border border-gray-600 transition-colors duration-300"></label>
                     </div>
                 </div>
@@ -197,15 +197,15 @@
                 <div class="grid grid-cols-3 gap-2 pt-2">
                     <div class="min-w-0">
                         <label class="text-[9px] text-red-400 font-bold block text-center uppercase mb-1 truncate">Pessimiste</label>
-                        <input type="number" id="rate-pess" value="5.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-red-900/30">
+                        <input aria-label="Rendement annuel pessimiste en pourcentage" type="number" id="rate-pess" value="5.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-red-900/30">
                     </div>
                     <div class="min-w-0">
                         <label class="text-[9px] text-green-400 font-bold block text-center uppercase mb-1 truncate">Neutre</label>
-                        <input type="number" id="rate-neut" value="7.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-green-900/30">
+                        <input aria-label="Rendement annuel neutre en pourcentage" type="number" id="rate-neut" value="7.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-green-900/30">
                     </div>
                     <div class="min-w-0">
                         <label class="text-[9px] text-blue-400 font-bold block text-center uppercase mb-1 truncate">Optimiste</label>
-                        <input type="number" id="rate-opti" value="10.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-blue-900/30">
+                        <input aria-label="Rendement annuel optimiste en pourcentage" type="number" id="rate-opti" value="10.0" step="0.1" class="input-dark p-2 text-center text-sm font-bold border border-blue-900/30">
                     </div>
                 </div>
             </div>
@@ -247,7 +247,7 @@
 
             <div id="detail-panel" class="hidden glass-panel rounded-2xl p-5 border border-yellow-500/50 fade-in shadow-2xl z-10 relative order-3">
                 <div class="flex justify-between items-center mb-3">
-                    <h3 class="font-bold text-white text-sm">Projection : <span id="detail-year" class="text-yellow-500"></span></h3>
+                    <h2 class="font-bold text-white text-sm">Projection : <span id="detail-year" class="text-yellow-500"></span></h2>
                     <button onclick="resetSelection()" class="text-[10px] bg-white/10 hover:bg-white/20 px-3 py-1 rounded-full text-white transition">Fermer</button>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center" id="detail-values">
@@ -261,7 +261,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 order-4">
                 <div class="glass rounded-3xl p-5 bg-gradient-to-b from-[#111] to-[#0a0a0a]">
                     <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-sm text-gray-300 uppercase tracking-widest text-[11px]">⏰ Horloge Macro</h3>
+                        <h2 class="font-bold text-sm text-gray-300 uppercase tracking-widest text-[11px]">⏰ Horloge Macro</h2>
                     </div>
                     
                     <div class="space-y-2 mb-6">
@@ -272,10 +272,10 @@
                             </div>
                             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                                 <div class="relative w-12">
-                                    <input type="number" id="input-inflation" value="2.0" step="0.1" class="bg-transparent border-b border-white/10 text-right text-xs py-1 w-full outline-none focus:border-yellow-500 transition-colors" disabled>
+                                    <input aria-label="Inflation en pourcentage" type="number" id="input-inflation" value="2.0" step="0.1" class="bg-transparent border-b border-white/10 text-right text-xs py-1 w-full outline-none focus:border-yellow-500 transition-colors" disabled>
                                 </div>
                                 <div class="relative inline-block w-8 h-5 align-middle select-none">
-                                    <input type="checkbox" id="inflation-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 appearance-none cursor-pointer transition-all duration-300 left-0.5 top-0.5 checked:left-3.5" checked/>
+                                    <input aria-label="Inflation automatique" type="checkbox" id="inflation-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 appearance-none cursor-pointer transition-all duration-300 left-0.5 top-0.5 checked:left-3.5" checked/>
                                     <label for="inflation-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-800 cursor-pointer border border-gray-600 transition-colors duration-300"></label>
                                 </div>
                             </div>
@@ -289,12 +289,12 @@
                             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                                 <span id="compass-growth-val" class="text-xs font-bold text-white">0.8 %</span>
                                 <div class="relative inline-block w-8 h-5 align-middle select-none">
-                                    <input type="checkbox" id="growth-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 appearance-none cursor-pointer transition-all duration-300 left-0.5 top-0.5 checked:left-3.5" checked/>
+                                    <input aria-label="Croissance du PIB automatique" type="checkbox" id="growth-toggle" class="toggle-checkbox absolute block w-4 h-4 rounded-full bg-white border-2 appearance-none cursor-pointer transition-all duration-300 left-0.5 top-0.5 checked:left-3.5" checked/>
                                     <label for="growth-toggle" class="toggle-label block overflow-hidden h-5 rounded-full bg-gray-800 cursor-pointer border border-gray-600 transition-colors duration-300"></label>
                                 </div>
                             </div>
                         </div>
-                        <input type="range" id="compass-growth-slider" min="-3.0" max="5.0" step="0.1" value="0.8" class="hidden">
+                        <input aria-label="Croissance du PIB en pourcentage" type="range" id="compass-growth-slider" min="-3.0" max="5.0" step="0.1" value="0.8" class="hidden">
                     </div>
 
                     <div id="compass-area" class="relative w-48 h-48 mx-auto rounded-full border-4 border-gray-800 bg-black mb-4 shadow-2xl overflow-visible select-none flex items-center justify-center">
@@ -319,7 +319,7 @@
                 <div class="bg-black p-5 rounded-3xl border border-white/10 shadow-inner flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-start mb-2 gap-2">
-                            <h4 id="compass-phase-name" class="font-black text-xl uppercase tracking-tight truncate">Analyse...</h4>
+                            <h3 id="compass-phase-name" class="font-black text-xl uppercase tracking-tight truncate">Analyse...</h3>
                             <div id="historical-date" class="text-[9px] bg-white/10 px-2 py-1 rounded-full font-bold text-gray-400 shrink-0">---</div>
                         </div>
                         <p id="compass-phase-desc" class="text-[11px] text-gray-500 mb-4 h-10 leading-snug">Interagissez avec la boussole pour explorer le contexte macroéconomique.</p>
@@ -351,7 +351,7 @@
         
         <div class="lg:col-span-5 space-y-6">
             <div class="glass rounded-3xl p-6 space-y-4">
-                <h3 class="text-base font-bold text-white tracking-wide flex items-center gap-2">➕ Ajouter un flux financier</h3>
+                <h2 class="text-base font-bold text-white tracking-wide flex items-center gap-2">➕ Ajouter un flux financier</h2>
                 <p class="text-xs text-gray-400 leading-normal">Enregistrez vos entrées et sorties pour simuler la répartition de votre budget dans le diagramme.</p>
                 
                 <div class="space-y-3">
@@ -385,7 +385,7 @@
             </div>
             
             <div class="glass rounded-3xl p-6">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">📋 Vos flux configurés</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">📋 Vos flux configurés</h2>
                 <div id="cashflow-list" class="space-y-2 max-h-64 overflow-y-auto pr-2">
                 </div>
             </div>
@@ -415,30 +415,30 @@
             </div>
 
             <div id="cf-view-sankey" class="glass rounded-3xl p-4 sm:p-6 space-y-4 fade-in overflow-hidden">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Diagramme de Flux (Sankey)</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Diagramme de Flux (Sankey)</h2>
                 <div id="sankey-container" class="w-full h-80 sankey-scroll relative rounded-lg">
                     <div id="sankey_basic" style="width: 100%; height: 100%; min-width: 450px;"></div>
                 </div>
             </div>
 
             <div id="cf-view-bar" class="hidden glass rounded-3xl p-6 space-y-4 fade-in">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Comparatif Entrées / Sorties</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Comparatif Entrées / Sorties</h2>
                 <div class="h-80 relative">
                     <canvas id="cashflowChart"></canvas>
                 </div>
             </div>
             
             <div id="cf-view-pie" class="hidden glass rounded-3xl p-6 space-y-4 fade-in">
-                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Répartition détaillée</h3>
+                <h2 class="text-xs font-bold text-gray-400 uppercase tracking-widest">Répartition détaillée</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                        <h4 class="text-[11px] font-bold text-green-400 uppercase tracking-widest text-center mb-4">Entrées</h4>
+                        <h3 class="text-[11px] font-bold text-green-400 uppercase tracking-widest text-center mb-4">Entrées</h3>
                         <div class="h-64 relative">
                             <canvas id="inflowPieChart"></canvas>
                         </div>
                     </div>
                     <div>
-                        <h4 class="text-[11px] font-bold text-red-400 uppercase tracking-widest text-center mb-4">Dépenses</h4>
+                        <h3 class="text-[11px] font-bold text-red-400 uppercase tracking-widest text-center mb-4">Dépenses</h3>
                         <div class="h-64 relative">
                             <canvas id="outflowPieChart"></canvas>
                         </div>
@@ -458,7 +458,7 @@
                 <div class="flex justify-between items-center border-b border-white/10 pb-4">
                     <label class="text-sm font-bold text-gray-300">Capital initial</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="comp-initial" class="bg-transparent text-right text-2xl font-black text-white outline-none w-32 focus:text-yellow-500 transition-colors" value="10000">
+                        <input aria-label="Capital initial en euros" type="number" id="comp-initial" class="bg-transparent text-right text-2xl font-black text-white outline-none w-32 focus:text-yellow-500 transition-colors" value="10000">
                         <span class="text-gray-500 font-bold">€</span>
                     </div>
                 </div>
@@ -466,7 +466,7 @@
                 <div class="flex justify-between items-center border-b border-white/10 pb-4">
                     <label class="text-sm font-bold text-gray-300">Épargne mensuelle</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="comp-monthly" class="bg-transparent text-right text-2xl font-black text-white outline-none w-32 focus:text-yellow-500 transition-colors" value="1000">
+                        <input aria-label="Versement mensuel en euros" type="number" id="comp-monthly" class="bg-transparent text-right text-2xl font-black text-white outline-none w-32 focus:text-yellow-500 transition-colors" value="1000">
                         <span class="text-gray-500 font-bold">€</span>
                     </div>
                 </div>
@@ -474,7 +474,7 @@
                 <div class="flex justify-between items-center border-b border-white/10 pb-4">
                     <label class="text-sm font-bold text-gray-300">Horizon</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="comp-years" class="bg-transparent text-right text-2xl font-black text-white outline-none w-20 focus:text-yellow-500 transition-colors" value="20">
+                        <input aria-label="Durée en années" type="number" id="comp-years" class="bg-transparent text-right text-2xl font-black text-white outline-none w-20 focus:text-yellow-500 transition-colors" value="20">
                         <span class="text-gray-500 font-bold">ans</span>
                     </div>
                 </div>
@@ -482,7 +482,7 @@
                 <div class="flex justify-between items-center border-b border-white/10 pb-4">
                     <label class="text-sm font-bold text-gray-300">Taux d'intérêt</label>
                     <div class="flex items-baseline gap-1">
-                        <input type="number" id="comp-rate" step="0.1" class="bg-transparent text-right text-2xl font-black text-white outline-none w-20 focus:text-yellow-500 transition-colors" value="5.0">
+                        <input aria-label="Rendement annuel en pourcentage" type="number" id="comp-rate" step="0.1" class="bg-transparent text-right text-2xl font-black text-white outline-none w-20 focus:text-yellow-500 transition-colors" value="5.0">
                         <span class="text-gray-500 font-bold">%</span>
                     </div>
                 </div>
@@ -526,12 +526,17 @@
             </div>
         </div>
     </div>
+    </main>
 
 
     <div class="border-t border-white/10 mt-12 pt-6 pb-12 text-center text-[10px] text-gray-500">
         <strong class="text-gray-400">Coast FIRE :</strong> Cap de patrimoine où les intérêts suffisent à atteindre l'objectif final sans épargne supplémentaire.
     </div>
 
+    <!-- Copies locales (MIT, voir vendor/LICENSES.txt) : plus de script tiers exécuté sur funappi.github.io -->
+    <script src="vendor/chart.umd.min.js"></script>
+    <script src="vendor/hammer.min.js"></script>
+    <script src="vendor/chartjs-plugin-zoom.min.js"></script>
     <script>
         let chart;
         let cashflowChart;
@@ -629,11 +634,23 @@
         let isDraggingNeedle = false;
         let axisDragInitialized = false;
 
-        google.charts.load('current', {'packages':['sankey']});
-        google.charts.setOnLoadCallback(() => {
-            isGoogleSankeyLoaded = true;
-            if (activeCfView === 'sankey') renderSankeyChart();
-        });
+        // Google Charts n'est chargé qu'à la première demande du diagramme de flux (Sankey).
+        let googleSankeyRequested = false;
+        function ensureGoogleSankey() {
+            if (googleSankeyRequested) return;
+            googleSankeyRequested = true;
+            const s = document.createElement('script');
+            s.src = 'https://www.gstatic.com/charts/loader.js';
+            s.onload = () => {
+                google.charts.load('current', {'packages':['sankey']});
+                google.charts.setOnLoadCallback(() => {
+                    isGoogleSankeyLoaded = true;
+                    if (activeCfView === 'sankey') renderSankeyChart();
+                });
+            };
+            s.onerror = () => { googleSankeyRequested = false; };
+            document.head.appendChild(s);
+        }
 
         window.addEventListener('resize', () => {
             if (document.getElementById('tab-cashflow').classList.contains('hidden') === false) {
@@ -741,7 +758,7 @@
                         <div class="flex items-center gap-3 min-w-0">
                             <span class="text-xl shrink-0 leading-none">${escapeHtml(item.icon || '💰')}</span>
                             <div class="min-w-0">
-                                <h4 class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</h4>
+                                <h3 class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</h3>
                                 <span class="text-[9px] uppercase tracking-wider text-gray-500">${item.type === 'in' ? 'Entrée' : 'Sortie'}</span>
                             </div>
                         </div>
@@ -767,7 +784,7 @@
         }
 
         function renderSankeyChart() {
-            if(!isGoogleSankeyLoaded) return;
+            if(!isGoogleSankeyLoaded) { ensureGoogleSankey(); return; }
             const container = document.getElementById('sankey_basic');
             if(!container) return;
 
